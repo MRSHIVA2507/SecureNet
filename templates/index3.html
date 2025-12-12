@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Info Extractor</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00f2ea;
+            --secondary: #ff0050;
+            --bg-dark: #0f0c29;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #201a40 0%, #0f0c29 100%);
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: -50px;
+            left: -50px;
+            animation-duration: 15s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: -100px;
+            right: -100px;
+            animation-duration: 12s;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 200px;
+            height: 200px;
+            background: #7b2cbf;
+            top: 40%;
+            left: 60%;
+            animation-duration: 20s;
+            animation-delay: -2s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(30px, -50px);
+            }
+        }
+
+        /* Glass Container */
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            /* Made slightly wider */
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            animation: fadeInUl 0.8s ease-out forwards;
+            margin: 40px 0;
+        }
+
+        @keyframes fadeInUl {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), #fff, var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            text-shadow: 0 0 30px rgba(0, 242, 234, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        /* Form Styles */
+        .search-area {
+            position: relative;
+            margin-bottom: 40px;
+            z-index: 2;
+        }
+
+        form {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+
+        form:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 242, 234, 0.2);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            color: white;
+            outline: none;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), #00c2bb);
+            color: #000;
+            border: none;
+            padding: 0 35px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 242, 234, 0.4);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 25px;
+            opacity: 0;
+            animation: slideUp 0.6s ease-out 0.3s forwards;
+            align-items: start;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-column,
+        .stats-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 25px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2,
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        .info-value a {
+            color: var(--text-main);
+            text-decoration-color: var(--primary);
+            text-underline-offset: 4px;
+            transition: 0.2s;
+        }
+
+        .info-value a:hover {
+            color: var(--primary);
+        }
+
+        /* Metrics */
+        .metrics-row {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 12px;
+            min-width: 80px;
+        }
+
+        .m-val {
+            font-family: monospace;
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .m-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* Detail List & Badges */
+        .detail-list {
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .detail-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-list li:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+
+        .danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+        }
+
+        .neutral {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffeaa7;
+        }
+
+        .text-success {
+            color: #2ecc71;
+        }
+
+        .text-danger {
+            color: #ff4757;
+        }
+
+        /* Social & Tech Tags */
+        .social-links-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .social-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <main class="container" data-tilt data-tilt-max="3" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.1">
+        <header>
+            <h1>Web Extractor 2.0</h1>
+            <p class="subtitle">Advanced Metadata, SEO & Security Analysis</p>
+        </header>
+
+        <div class="search-area">
+            <form method="post">
+                <input type="text" name="url" placeholder="Paste website URL here (e.g., google.com)..." required
+                    autocomplete="off"
+                    value="{{ website_info.url if website_info and not website_info.error else '' }}">
+                <button type="submit">Analyze <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></button>
+            </form>
+        </div>
+
+        <div class="content-grid">
+            {% if website_info %}
+            {% if website_info.error %}
+            <div class="card" style="grid-column: 1 / -1; border-color: var(--secondary);">
+                <h2 style="color: var(--secondary);"><i class="fas fa-exclamation-triangle"></i> Analysis Failed</h2>
+                <p>{{ website_info.error }}</p>
+            </div>
+            {% else %}
+
+            <!-- Left Column -->
+            <div class="info-column">
+                <!-- Main Info -->
+                <div class="card">
+                    <h2>
+                        {% if website_info.favicon %}
+                        <img src="{{ website_info.favicon }}" alt="Favicon"
+                            style="width: 24px; height: 24px; margin-right: 10px; border-radius: 4px; object-fit: contain;">
+                        {% else %}
+                        <i class="fas fa-globe"></i>
+                        {% endif %}
+                        Core Identity
+                    </h2>
+
+                    <div class="info-item">
+                        <span class="info-label">Title</span>
+                        <div class="info-value">{{ website_info.title }}</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Description</span>
+                        <div class="info-value">{{ website_info.description }}</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Target URL</span>
+                        <div class="info-value">
+                            <a href="{{ website_info.url }}" target="_blank">{{ website_info.url }} <i
+                                    class="fas fa-external-link-alt" style="font-size: 0.8em;"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Open Graph & SEO -->
+                <div class="card">
+                    <h2><i class="fas fa-search"></i> SEO & Open Graph</h2>
+                    {% if website_info.og_image %}
+                    <div
+                        style="margin-bottom: 15px; border-radius: 8px; overflow: hidden; border: 1px solid var(--glass-border);">
+                        <img src="{{ website_info.og_image }}" alt="OG Preview" style="width: 100%; display: block;">
+                    </div>
+                    {% endif %}
+
+                    <div class="info-item">
+                        <span class="info-label">OG Title</span>
+                        <div class="info-value">{{ website_info.og_title }}</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Canonical URL</span>
+                        <div class="info-value">{{ website_info.canonical }}</div>
+                    </div>
+                    <div class="detail-list" style="margin-top: 10px;">
+                        <li><span>Robots Tag:</span> <b>{{ website_info.robots }}</b></li>
+                        <li><span>Viewport:</span> <b>{{ website_info.viewport }}</b></li>
+                    </div>
+                </div>
+
+                <!-- Social Presence -->
+                {% if website_info.social_links %}
+                <div class="card">
+                    <h2><i class="fas fa-share-alt"></i> Social Presence</h2>
+                    <div class="social-links-grid">
+                        {% for platform, link in website_info.social_links.items() %}
+                        <a href="{{ link }}" target="_blank" class="social-btn">
+                            <i class="fab fa-{{ platform }}" style="font-size: 1.1em;"></i> {{ platform|capitalize }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column -->
+            <div class="stats-column">
+                <!-- Performance Metrics -->
+                <div class="card mini-card">
+                    <h3><i class="fas fa-tachometer-alt"></i> Performance</h3>
+                    <div class="metrics-row">
+                        <div class="metric">
+                            <span class="m-val">{{ website_info.load_time }}ms</span>
+                            <span class="m-label">Load</span>
+                        </div>
+                        <div class="metric">
+                            <span class="m-val">{{ website_info.page_size }}KB</span>
+                            <span class="m-label">Size</span>
+                        </div>
+                        <div class="metric">
+                            <span class="m-val">{{ website_info.word_count }}</span>
+                            <span class="m-label">Words</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security & Tech -->
+                <div class="card mini-card">
+                    <h3><i class="fas fa-shield-alt"></i> Security & Tech</h3>
+                    <ul class="detail-list">
+                        <li><span>HTTPS:</span>
+                            {% if website_info.security.https %}
+                            <span class="badge success"><i class="fas fa-lock"></i> Secure</span>
+                            {% else %}
+                            <span class="badge danger"><i class="fas fa-lock-open"></i> Insecure</span>
+                            {% endif %}
+                        </li>
+                        <li><span>Features:</span>
+                            <div style="display: flex; gap: 5px;">
+                                {% if website_info.security.strict_transport_security != 'Missing' %}
+                                <span class="badge success" title="HSTS Enabled">HSTS</span>
+                                {% endif %}
+                                {% if website_info.security.content_security_policy != 'Missing' %}
+                                <span class="badge success" title="CSP Enabled">CSP</span>
+                                {% endif %}
+                                {% if website_info.security.x_frame_options != 'Missing' %}
+                                <span class="badge success" title="X-Frame-Options">XFO</span>
+                                {% endif %}
+                                {% if website_info.security.strict_transport_security == 'Missing' and
+                                website_info.security.content_security_policy == 'Missing' %}
+                                <span class="badge neutral">Basic</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                        <li><span>Server:</span> <span class="badge neutral">{{ website_info.security.server[:20]
+                                }}...</span></li>
+                    </ul>
+
+                    {% if website_info.tech_stack %}
+                    <div style="margin-top: 15px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 10px;">
+                        <span class="info-label" style="margin-bottom: 8px;">Detected Tech</span>
+                        <div class="tech-tags">
+                            {% for tech in website_info.tech_stack %}
+                            <span class="badge neutral">{{ tech }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Structural Stats -->
+                <div class="card mini-card">
+                    <h3><i class="fas fa-sitemap"></i> Structure</h3>
+                    <div class="metrics-row">
+                        <div class="metric">
+                            <span class="m-val">{{ website_info.h1_count }}</span>
+                            <span class="m-label">H1</span>
+                        </div>
+                        <div class="metric">
+                            <span class="m-val">{{ website_info.h2_count }}</span>
+                            <span class="m-label">H2</span>
+                        </div>
+                        <div class="metric">
+                            <span class="m-val">{{ website_info.h3_count }}</span>
+                            <span class="m-label">H3</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Links -->
+                <div class="card mini-card">
+                    <h3><i class="fas fa-link"></i> Link Analysis</h3>
+                    <ul class="detail-list">
+                        <li><span>Internal Links:</span> <b>{{ website_info.internal_links }}</b></li>
+                        <li><span>External Links:</span> <b>{{ website_info.external_links }}</b></li>
+                        <li><span>Total Images:</span> <b>{{ website_info.total_images }}</b></li>
+                        <li><span>Missing Alt:</span> <b
+                                class="{% if website_info.missing_alt > 0 %}text-danger{% else %}text-success{% endif %}">{{
+                                website_info.missing_alt }}</b></li>
+                    </ul>
+                </div>
+            </div>
+
+            {% endif %}
+            {% else %}
+            <!-- Welcome / Empty State -->
+            <div class="card full-width-placeholder"
+                style="grid-column: 1 / -1; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0.8; text-align: center; min-height: 350px;">
+                <i class="fas fa-rocket"
+                    style="font-size: 4rem; margin-bottom: 25px; color: var(--primary); filter: drop-shadow(0 0 20px rgba(0, 242, 234, 0.4));"></i>
+                <h2 style="font-size: 1.8rem; border: none; color: #fff;">Ready to Analyze</h2>
+                <p style="color: var(--text-muted); max-width: 500px; line-height: 1.6;">
+                    Enter a URL above to inspect SEO metadata, security headers, social connections, and technology
+                    stack in seconds.
+                </p>
+                <div style="margin-top: 30px; display: flex; gap: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                    <span><i class="fas fa-check" style="color: var(--secondary);"></i> Advanced SEO</span>
+                    <span><i class="fas fa-check" style="color: var(--secondary);"></i> Security Audit</span>
+                    <span><i class="fas fa-check" style="color: var(--secondary);"></i> Social Graph</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- VanillaTilt -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script>
+        VanillaTilt.init(document.querySelector(".container"), {
+            max: 3,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.1,
+        });
+
+        // Add loading state to button on submit
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const btn = this.querySelector('button');
+            const icon = btn.querySelector('i');
+            btn.style.opacity = '0.8';
+            btn.innerHTML = 'Analyzing... <i class="fas fa-spinner fa-spin" style="margin-left: 8px;"></i>';
+        });
+    </script>
+</body>
+
+</html>
